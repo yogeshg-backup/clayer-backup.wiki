@@ -1,4 +1,4 @@
-# Clayer Design Document
+# Clayer Design Report
 * Yogesh Garg (yg2482)
 * Steven Shao (ys2833)
 * Andy Xu (lx2180)
