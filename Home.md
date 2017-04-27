@@ -1,4 +1,4 @@
-# Welcome to the Clayer wiki!
+Welcome to the Clayer wiki!
 
 ## Learn about Clayer
 * Tutorial
