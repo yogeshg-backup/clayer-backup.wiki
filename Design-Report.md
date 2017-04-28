@@ -90,13 +90,41 @@ The function iterates through the format string, printing until it reaches a wil
 Additionally, the `threshold` template parameter is the one matched against the `level` in logging calls to determine if a log should actually be printed.
 
 #### Shortcomings
+
+##### Inspecting code context
+One late problem we ran into was the question of retrieving line number, filename, and function name for each logging call. The sole endpoint C++ provides are pre-defined macros `__LINE__`, `__FILE__`, and `__func__`. Since they're evaluated at pre-processing time, the only option for logging calls that don't require the user to supply line, file, and function name is to use a macro ourselves. This is unavoidable given that line number, file name, and so on are inherently properties of the source text, as opposed to the code semantics, though smarter compile-time constants might allow us to circumvent this in the future.
+
 ##### Weak compile-time strings
+The lack of support for compile-time string parsing, processing, and manipulation (even string literals) thwarted a lot of our ideas. The most frustrating was the inability to specify string literals as template arguments:
+```cpp
+template<const char *t> func();
+func<"hello">(); // fails
+
+constexpr const char s[] = "hello";
+func<s>(); // succeeds
+```
+The inability to inline string literals into template arguments makes it impossible for simpler type expressions like `Logger<"% : %", prop_time, prop_msg>` but instead force the user to define format string literals beforehand on a separate line, even though implementations exist, as do variadic templated sequences of `char` (see "Conveniently Declaring Compile-Time Strings in C++" on StackOverflow).
 
 ##### Deduced template value parameter types
+The last restriction that prevented us from taking advantage of concepts and that weakened our interface was the inability to deduce or generalize types of non-type template parameters. For example, it's impossible to do things like
+```cpp
+template<auto x> add_to_stream(std::ostream &o) { o << x; }
+add_to_stream<5>(std::cout);
+template<auto head, auto... tail> call() { head(); call(tail...); }
+```
+
+This is the reason we had to resort to a fixed type alias `Prop` for wildcard replacements, even though technically it should be possible to use any template parameter pack of functions satisfying the argument and output constraint. This would be particularly useful for passing in lambdas given the uniqueness of type of each lambda (unless capture list empty).
+
+In fact, this has already been approved for the C++17 standard (document P0127R1). It's only implemented in GCC 7, though, and we're not there yet. As of now, we'll have to stick with the old
+```cpp
+template<Typename T, T x> add_to_stream(std::ostream &o) { o << x; }
+add_to_stream<decltype(5), 5>(std::cout);
+
+using Prop = ...;
+template<Prop head, Prop... tail> call() { ... }
+```
 
 ### Clayer Analyser
-
-## C++ Features
 
 ## Tests and Use Cases
 
