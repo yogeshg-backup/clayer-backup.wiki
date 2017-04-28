@@ -219,13 +219,3 @@ If you want to group by function name and print relevant statistics analysis on 
   std::cout << file_stats << std::endl;
 ```
 
-
-## Test Case Guidelines
-
-### Performance Test
-
-### Unit Test
-
-### HTTP Server Test
-
-## Conclusion
