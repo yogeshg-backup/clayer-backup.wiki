@@ -143,9 +143,11 @@ test::make("Prints a message", []() {
   return (p != std::string::npos);
 })();
 ```
-might result in the output:
+
+might result in the output (but with rich formatting):
+
 ```
-[*1/1*] *PASS* - "Prints a message"
+[1/1] PASS - "Prints a message"
 ```
 
 Though labels for each of the individual tests are available in the source file, the following is a summary of our test coverage:
@@ -234,7 +236,7 @@ ignoring the seconds in the time capture group of the regular expression.
     )
 
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA#### Statistics
+#### Statistics
 We also introduce `DomainStat`, which aggregate these states by the given template arguments,
 using syntax that looks like:
 
