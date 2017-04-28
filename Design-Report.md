@@ -19,9 +19,32 @@ zero overhead if a particular level is not needed
 neat and easy to remember the syntax.
 
 ## List of Features
+### Clayer Logger
+* Log to `std::clog`, with the option to log to any user defined `std::ofstream` backed by the file system, or a network stream.
+* Logging severity levels and its threshold.
+* Reading file name, function name, and line number.
+* Support multiple logger instances.
+* Log hash
+* Compile time suppression of log output below the threshold.
+* Customizable formatter.
+* Filter
+* 
+
+
+
+### Clayer Analyser
 
 ## Library Design
 
 ## C++ Features
+
+
+## Tests
+
+### Stress Test
+
+### Unit Test
+
+### User Test - Simple HTTP Server
 
 ## Future Release 1.2
