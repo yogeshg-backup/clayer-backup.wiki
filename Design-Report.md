@@ -51,13 +51,48 @@ When we set out to develop this library, our primary aim was to take advantage o
 * **State Organisation**. Being able to collect and bundle log entries and identify how many states are present among all logging entries.
 * **Statistics**. Compute aggregate statistics over given log entries. (e.g. query how many DEBUG level logs are generated, how many logs are generated inside function `main`?)
 
-### Test Suite
-
-### HTTP Server
-
 ## Library Design
 
 ### Clayer Logger
+As mentioned above, the logger is predicated on the use of modern language features like expanded templates for compile-time optimization and more expressive logging. The way this is manifested is through the templated interface for logging calls, and the same for formats and thresholds.
+
+#### Logging Calls
+Logging calls follow the form `LOG(level)` or `CLOG(logger, level)`, where `level` is a number, possibly labelled with an `enum` like the provided `Severity`,  and `logger` is an instantiation of the `Logger` template class. The command is a macro that expands to a template call that includes information about the code context, i.e., something like
+```cpp
+logger.log<level>({... line, function, file info ...})
+```
+so that `level` becomes a template parameter. The reason for this is to allow compile-time evaluation of whether or not to log each message, depending on whether the level exceeds the threshold of the logger or not. This is internally implemented with `std::enable_if` and template overloading. This way avoids dynamic comparison and makes for overhead-less changing of the logging levels. With proper optimization, logging calls that amount to nothing are also compiled to nothing.
+
+#### Logger Formats and Thresholds
+```cpp
+template <typename Stream, int threshold, const char *fmt, Prop<Stream>... props> class Logger;
+```
+The second instance of template usage and metaprogramming comes from the definition of the `Logger` class itself. The class is parameterized by a variadic template taking in a type for a Stream, a threshold level, a format string, and functions to replace the wildcards in the format string.
+
+By putting the format string and the functions in the template parameter, we minimize the penalty of custom log formatting by avoiding the need to store a dynamic list of Properties for the format. The way we work with the static parameter pack is through a key function, behaving like a generalization of `printf`, that takes a parameter pack defined inductively, with the inductive case reproduced below:
+
+```cpp
+template <typename T, typename... Targs>
+inline void print_fmt(T head, Targs... tail) {
+  while (*format != '\0') {
+    if (*(format++) == '%') {
+      head(stream, line);
+      print_fmt(tail...);
+      return;
+    }
+    stream << *(format - 1);
+  }
+}
+```
+
+The function iterates through the format string, printing until it reaches a wildcard, in this case `%`. Once it does, it calls the next element in the parameter pack (`head`) and then calls itself with the remaining elements. Though this is in an internal class (`Record`), this list of `Prop`s is forwarded without any dynamic storage or allocation in the program. 
+
+Additionally, the `threshold` template parameter is the one matched against the `level` in logging calls to determine if a log should actually be printed.
+
+#### Shortcomings
+##### Weak compile-time strings
+
+##### Deduced template value parameter types
 
 ### Clayer Analyser
 
