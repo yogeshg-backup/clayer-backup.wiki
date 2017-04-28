@@ -53,9 +53,15 @@ When we set out to develop this library, our primary aim was to take advantage o
 
 ## Library Design
 
+### Clayer Logger
+
+### Clayer Analyser
+
 ## C++ Features
 
 ## Tests
+
+We've tested our Clayer logging library with various tests suites including the performance/stress test, the unit test, the user case test on an HTTP server and the analyser test. Details on how to run the test can be found in the [tutorial] document.
 
 ### Performance Test
 We would like to measure the performance of our logging library under extreme stresses. We wrote a program under `src/performance_test.cpp` whose sole job is to spawn 50 threads and have each thread write 5 messages for 1000 iterations to the disk (i.e. in total 250000 log messages should be written to the disk).
