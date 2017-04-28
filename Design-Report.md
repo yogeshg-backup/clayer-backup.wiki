@@ -458,6 +458,9 @@ Following are few examples:
     }>,
     )
     ```
+## Conclusion
+
+The Clayer logging library is designed using the latest C++ features and is designed as a robost, powerful logging tool and log analysis library.
 
 [eidheim/Simple-Web-Server]: https://github.com/eidheim/Simple-Web-Server
 [tutorial]: https://github.com/yogeshg/clayer/wiki/Tutorial
