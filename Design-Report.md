@@ -60,13 +60,83 @@ neat and easy to remember the syntax.
 
 ## C++ Features
 
-
 ## Tests
 
-### Stress Test
+### Performance Test
+We would like to measure the performance of our logging library under extreme stresses. We wrote a program under `src/performance_test.cpp` whose sole job is to spawn 50 threads and have each thread write 5 messages for 1000 iterations to the disk (i.e. in total 250000 log messages should be written to the disk).
+
+We compile the `performance_test` program with `-O3` optimization turned on. The experiment was conducted on a virtual machine running a quad-core CPU under the following environment:
+```Linux yui 4.9.24-1-lts #1 SMP Fri Apr 21 12:02:03 CEST 2017 i686 GNU/Linux```
+
+#### FullLogger - all logging options turned on and enabled write to the disk
+
+We ran `bin/performance_test` with `time` to measure the performance of Clayer with all logging options turned on. Here's the output of the statistics:
+
+```
+$ time ./performance_test
+
+real    0m2.474s
+user    0m1.320s
+sys     0m1.160s
+```
+
+From the `time` output, it seems that in userspace, the program took 1.320s to run and in the kernel space the OS took 1.160s to write the file to the disk. The `sys` time is upper bounded by the File I/O to the disk, so we cannot do to much to improve the performance over that, especially given the fact that the size of the output log file `output.log` was 32MB. However, we are very interested in the composition of the `user` time, i.e. how much over head does the application add to compute the logging format and handle synchronization.
+
+#### FullLogger w/o Disk I/O - all logging options turned on and disabled write to disk
+
+To breakdown the time our logging library takes in userspace, we ran `time bin/performance_test` again but disabled writing to disk. We'd done so by changing `std::ofstream("output.log");` to `std::ofstream`. We utilized the default constructor of `std::ofstream::ofstream()`, which creates an `ofstream` object that is not backed up by any files on the disk, essentially a dummy *file descriptor* in a sense. Here's the output from the `time` program:
+
+```
+$ time bin/performance_test
+
+real    0m0.774s
+user    0m0.480s
+sys     0m0.290s
+```
+
+From the above output, we can see a significant speedup of 69%. We therefore verify our previous claim that disk I/O operation indeed does take a significant portion of the overall running time. What's remaining left is the overhead of our Clayer library. Let's try to further break down the running time by disabling more parts of our logging library.
+
+#### BasicLogger w/o Disk I/O - most logging options turned off and disabled write to disk
+
+In this round, instead of using the default `FullLogger` instance, we change to `BasicLogger`, which disabled most logging options but logging the log message body. So this cuts the overhead imposed by ordering the logging properties and formatting them according to the user-specified token. We ran `performance_test` again and here's the output we got:
+
+```
+$ time bin/performance_test
+
+real    0m0.164s
+user    0m0.220s
+sys     0m0.140s
+```
+The user time reduced by half almost due to the elimination of most logging options. This is the core overhead of our logging library that we might need to consider optimized upon in the next version 1.2.
+
+#### BasicLogger w/o Disk I/O - most logging options turned off, disabled write to disk and synchronization mechanisms:
+
+Our final performance measurement lies on the overhead of synchronization mechanisms, i.e. lock creations and contentions among threads that try to call our logger at the same time. We can't really optimize our locking mechanism because this is implemented in the standard library and really already maintain the critical section (the section that writes a log entry to the disk). However, doing this experiment can still help us identify the breakdown of the runnign time. Here's the result:
+
+```
+$ time bin/performance_test
+
+real    0m0.119s
+user    0m0.300s
+sys     0m0.000s
+```
+As the sys time goes to 0s, we can confirm that the library and the program run in user space now only (so no disk I/O, no use of locks backed by the kernel). As we can see that the user time reduced to 0.3s, we can deduce that the rest of our logging library only takes approximately 20% of the running time.
 
 ### Unit Test
 
 ### User Test - Simple HTTP Server
+To further illustrate how Clayer, our modern logging library, is used in industrial-level projects, we decided that it is a good measurement to apply Clayer on an HTTP server. Modern days HTTP servers shows great nessesity and need for a robost and powerful logging infrastructure. Real-life use cases proved that logging libraries are extremely useful to not only monitor server status, trace down network traffic, but also detect intrusion and illegal attacks. Therefore, having a user test case of running Clayer logging library on an HTTP server presents a great test over its robustness and functionalities.
+
+We pulled a C++ implementatation of HTTP server from [eidheim/Simple-Web-Server], and based on the skeleton code, add relavent codes to log that we deemed to be useful for:
+
+1. **Monitoring server status**. Log when the server boots up and is shut down by a `SIGINT` signal.
+2. **Report client HTTP requests**. Log every time when the http server receives a client request, (i.e. grouped by POST, GET,...), including the request source IP address and port number. Also log critical errors when the request is not well-formed, bad or illegal. This is useful for the server web admin to detect anomalies.
+3. **Report server HTTP responses**. Log when the server successfully handles the HTTP server request or not.
+4. **Report special admin actions**. Log every time `/info` is accessed by the admin.
+
+With the logger loaded on our `Simple-Web-Server`, we are ready to put it on a stress test and a simulation test.
+
 
 ## Future Release 1.2
+
+[eidheim/Simple-Web-Server]: https://github.com/eidheim/Simple-Web-Server
