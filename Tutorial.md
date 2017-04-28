@@ -177,4 +177,10 @@ Below is a step-by-step guide on how to use the analyser
 
 ## Test Case Guidelines
 
+### Performance Test
+
+### Unit Test
+
+### HTTP Server Test
+
 ## Conclusion
