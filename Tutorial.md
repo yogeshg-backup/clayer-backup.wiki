@@ -48,9 +48,125 @@ bin/atm
 You should see logging messages printed out on `stderr`.
 
 ## Clayer Logger Usage
-In this tutorial, we shall introduce how to incorprorate our logging library into your program.
+In this tutorial, we shall introduce how to incorprorate the Clayer core logger into your program.into the program that you are trying to log.
 
+### Header Files
+Include the following header files in your program, they are inside `clayer/include/` directory:
 
+```cpp
+#include "logconfig.h"
+#include "logger.h"
+```
+
+You can either copy our header files or use `-I` flag when you compile, as explained below.
+
+Remember that you either have to compile your program using gcc-6 with the following flags turned on:
+
+```g++ -I<path-to/clayer/include> --std=c++1z -fconcepts -lpthread <...>```
+
+### Using the Logger
+The usage of Clayer debugger is simple, it should follow `LOG<SEVERITY> << "MESSAGE";`, a sample usage is shown as follows:
+
+```cpp
+LOG(DEBUG) << "Start program, begin logging";
+```
+
+### Configure the Logger
+
+You can configure the Clayer logger via modifying the header file `clayer/include/log_config.h`. Here are the things that you can configure.
+
+#### Logging Severity
+
+It's common for loggers to have severity level set for each log. Clayer has this built-in as well.
+
+```cpp
+enum Severity {
+  NOTSET = 0,
+  DEBUG = 10,
+  INFO = 20,
+  WARNING = 30,
+  ERROR = 40,
+  CRITICAL = 50
+};
+```
+
+You can configure `enum Severity` to map to different numerial logging severities. However, don't forget to also change how they are printed, by updating the definition of `prop_level`:
+
+```cpp
+void prop_level(Stream &o, const Line &l) {
+  switch (l.info.level) {
+    case 0: o << "NOTSET"; break;
+    case 10: o << "DEBUG"; break;
+    case 20: o << "INFO"; break;
+    case 30: o << "WARNING"; break;
+    case 40: o << "ERROR"; break;
+    case 50: o << "CRITICAL"; break;
+    default: o << l.info.level;
+  }
+}
+```
+
+#### Output Destination
+
+You can also configure where the logging messages are output from `logconfig.h`. The skeleton code prints the logging messages to `std::clog`, which is just `std::cerr`.
+
+```cpp
+logger::FullLogger<std::ostream> LOG(std::clog);
+```
+
+If you want the Clayer logger to log to a file named `clayer.log`, modify the above line to be:
+
+```cpp
+std::ofstream logfile("clayer.log");
+logger.FullLogger<std::ofstream> LOG(logfile);
+```
+
+#### Skin Logger
+
+We also provide a barebone implementation of the logger that doesn't log any properties other than the user specified logging messages. Simple change `FullLogger` to `BasicLogger`:
+
+```cpp
+logger.BasicLogger<std::ofstream> LOG(logfile);
+```
+
+#### Output Format
+
+You can configure the logger output format with a customizable formatter:
+
+```cpp
+constexpr const char full_fmt[] = "\033[1;31m[% %]\033[0m %[Thread %:%(%:%)]: [%] [%]";
+template <typename Stream>
+using FullLogger =
+  Logger<0, Stream, full_fmt, prop_date, prop_time, prop_level, prop_thread, prop_file,
+  prop_func, prop_line, prop_msg, prop_hash>;
+```
+
+In `full_fmt` each `%` is a specifier that will get replaced by a log property, such as the log line number, or the logging level, and so on. The order is determined by how the logger is instantiated. In the above code listing, the logger is instantiated with the following template arguments:
+
+1. 0: output logs with severity level above 0
+2. Stream: this means we want to output to a Stream type. DO NOT MODIFY this field.
+3. full_fmt: the format specifier
+4. prop_*: different logging properties that will take place in the specifier.
+
+Notice that the `BasicLogger is defined as follow,
+
+```cpp
+constexpr const char basic_fmt[] = "%";
+template <typename Stream>
+using BasicLogger = Logger<INFO, Stream, basic_fmt, prop_msg>;
+}
+```
+
+### Using Multiple Loggers
+Sometimes you might want to have multiple logger instances. We can loosen the singleton constraint and instantiate multiple of them:
+
+```cpp
+std::ostringstream x, y;
+logger::BasicLogger<std::ostringstream> Logger(x);
+logger::BasicLogger<std::ostringstream> Logger2(y);
+CLOG(Logger, ERROR) << "broke down";
+CLOG(Logger2, ERROR) << "resume up";
+```
 
 ## Clayer Analyser Usage
 
