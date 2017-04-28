@@ -50,11 +50,12 @@ ignoring the seconds in the time capture group of the regular expression.
 
 
 #### Statistics
-We also introduce `DomainStat`, which aggregate these states by the given template argument,
+We also introduce `DomainStat`, which aggregate these states by the given template arguments,
 using syntax that looks like:
 
 ```c++
 auto file_stats = analyser::DomainStat<log_properties::FILE>(recs, 1.0, 3, 0.1);
+auto func_stats = analyser::DomainStat<log_properties::FILE, log_properties::FUNC>(recs, 10, 7, 0.2);
 ```
 
 To collect the statiscs, we identify all the numbers that exist in a log file and
@@ -84,17 +85,17 @@ Following are few examples:
     )
     ```
 
-* stats by function names : 
+* stats by file and function names : 
 
     ```
     (
-    <deposit,{
+    <src/runner.cpp deposit ,{
         0 : max:10001 min:9668 num:1000 mean:9770.98 outliers:(<9660,125>,)
         1 : max:1099 min:1000 num:1000 mean:1048.08 outliers:(<1000,87>,)
     }>,
-    <main,{
+    <src/runner.cpp main ,{
     }>,
-    <withdraw,{
+    <src/runner.cpp withdraw ,{
         0 : max:10000 min:9668 num:1000 mean:9769.7 outliers:(<9660,130>,)
         1 : max:1099 min:1000 num:1000 mean:1048.48 outliers:(<1000,96>,)
     }>,
