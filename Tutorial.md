@@ -170,9 +170,54 @@ CLOG(Logger2, ERROR) << "resume up";
 
 ## Clayer Analyser Usage
 
-Below is a step-by-step guide on how to use the analyser
+Below is a step-by-step guide on how to use the analyser. We have a sample analyser program that you can use as a reference, and we shall explain how to use the Clayer analyser based on the sample analyser program
 
 ### Header files
+
+You need to include the following header files in your analyser program:
+
+```cpp
+#include "property.h"
+#include "analyser.h"
+#include "logconfig.h"
+#include <regex>
+```
+### Parse the Raw Log File
+
+You need to supply our Clayer parser a regular expression with paranthesized grouping information of relevant fields you want to extract. The sample analyser supplies the `std::regex` that precisely fits our output format of Clayer logger.
+
+```cpp
+  analyser::Parser parser{};
+  std::regex log_format(".*\\[(.*) (.*)\\].* (.*)\\[Thread (.*):(.*)\\((.*):(.*)\\)\\]: \\[(.*)\\] \\[(.*)\\]");
+
+  auto recs = parser.read_file<clayer::DATE, clayer::TIME, clayer::LEVEL,
+                clayer::THREAD, clayer::FILE, clayer::FUNC, clayer::LINE,
+                clayer::MESG, clayer::HASH> (filename, log_format);
+```
+
+`parser.read_file` is templatized by fields that you want to extract, and is given the filename of the raw logger file and the regex.
+
+### Print all logger states
+
+The definition of logger states is defined in the design report.
+
+To print all of them inside a raw logger file, include the following line.
+
+```cpp
+  std::cout << "all states : \n";
+  auto states = parser.get_states();
+  util::to_string(std::cout, states.begin(), states.end(), "\n") << std::endl;
+```
+
+### Group Statistics Analysis
+
+If you want to group by function name and print relevant statistics analysis on it, include the following line:
+
+```cpp
+  std::cout << "stats by filename : \n";
+  auto file_stats = analyser::DomainStat<log_properties::FILE>(recs, 1.0, 3, 0.1);
+  std::cout << file_stats << std::endl;
+```
 
 
 ## Test Case Guidelines
