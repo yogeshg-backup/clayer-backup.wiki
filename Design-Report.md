@@ -351,7 +351,7 @@ Following is a sample of `LogRecords` that are read by a program using `analyser
 #### States
 The analyser breaks down the logs into `State`s, for example, the following function
 
-```c++
+```cpp
 auto states = parser.get_states();
 ```
 
@@ -381,7 +381,7 @@ ignoring the seconds in the time capture group of the regular expression.
 We also introduce `DomainStat`, which aggregate these states by the given template arguments,
 using syntax that looks like:
 
-```c++
+```cpp
 auto file_stats = analyser::DomainStat<log_properties::FILE>(recs, 1.0, 3, 0.1);
 auto func_stats = analyser::DomainStat<log_properties::FILE, log_properties::FUNC>(recs, 10, 7, 0.2);
 ```
@@ -396,7 +396,7 @@ yields fewer.
 We allow users to access these data structures so that they can find out
 statistics relevant to their use case, using syntax like:
 
-```c++
+```cpp
 const auto fd1 = func_stats.domain_stats["deposit"].stats[0].freq_dist;
 ```
 
@@ -458,8 +458,6 @@ Following are few examples:
     }>,
     )
     ```
-
-## Future Release 1.2
 
 [eidheim/Simple-Web-Server]: https://github.com/eidheim/Simple-Web-Server
 [tutorial]: https://github.com/yogeshg/clayer/wiki/Tutorial
