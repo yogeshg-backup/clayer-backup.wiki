@@ -59,9 +59,9 @@ auto file_stats = analyser::DomainStat<log_properties::FILE>(recs, 1.0, 3, 0.1);
 
 To collect the statiscs, we identify all the numbers that exist in a log file and
 aggregate them while going through the list. We support `min`, `max`, `num` (count)
-`mean` and `freq_dist` which stores the frequency distribution by a given precision
+`mean` and `freq_dist` which stores the frequency distribution by a given **precision**
 (1.0 in the above example). We also allow outlier detection on this by reporting a
-k-smallest or q-quantiles (3 and 0.1 in the above example), which ever criteria
+**k-smallest** or **q-quantiles** (3 and 0.1 in the above example), which ever criteria
 yields fewer.
 
 We allow users to access these data structures so that they can find out
