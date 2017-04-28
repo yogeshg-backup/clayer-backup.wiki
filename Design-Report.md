@@ -53,6 +53,8 @@ When we set out to develop this library, our primary aim was to take advantage o
 
 ## Library Design
 
+In this section we would like to discuss various design decisions we had to make for Clayer.
+
 ### Clayer Logger
 As mentioned above, the logger is predicated on the use of modern language features like expanded templates for compile-time optimization and more expressive logging. The way this is manifested is through the templated interface for logging calls, and the same for formats and thresholds.
 
@@ -96,6 +98,82 @@ Additionally, the `threshold` template parameter is the one matched against the 
 
 ### Clayer Analyser
 
+The Clayer analyser serves to parse the raw log output from the Clayer logger and perform useful statistical analysis on the generated log data. The analyser library spreads mainly over three header files `analyser.h`, `property.h` and `util.h`. `analyser.h` contains the log parser `Parser`, and an statistical analyser named `DomainStat` that performs statistical analysis over a user-specified logger properties, which we defined as *logging domains*.
+
+Notice that we deliberately chose this spelling fashion for our *analyser* under the rationale that all three of our team members were educated using British English.
+
+#### analayser::Parser
+
+`analyser::Parser::read_file` is the main entry point for our analyser. Given the file name and a `std::regex` representation of the logging format, the parser is able to read in a raw log file into a `std::vector<LogRecord>` container, stored as a private member of a `analyser::Parser` object. 
+
+For each line of log in the raw log file, `analyser::Parser::read_file` makes a call to `parse_prop`. It's worth noticing how it's implemented using variadic templates so that the parser can iterate through different logging properties (line number, function name, date, time, etc) recursively:
+
+```cpp
+template <log_properties... I>
+void parse_props(LogRecord &p, std::string &line, 
+    std::regex format_regex = std::regex("(.*)\\((.*):(.*)\\):(.*)")) {
+  std::smatch m;
+  std::regex_match(line, m, format_regex);
+  // std::cout << m.size() << " " << sizeof...(I) << "\n";
+  read_props<std::smatch::iterator, I...>(p, m.begin() + 1);
+}
+```
+
+`read_props` then calls each individual `read_prop` function templated on `enum log_properties`. We give an example of one of them below:
+
+```cpp
+template <StringRef PS, log_properties head, log_properties... I>
+void read_props(LogRecord &p, PS ps) {
+  read_prop<head>(p, *ps);
+  ps++;
+  read_props<PS, I...>(p, ps);
+}
+
+template <> void read_prop<LEVEL>(LogRecord &p, const std::string &s) {
+  std::istringstream(s) >> p.code.level;
+}
+```
+
+This allows the `read_prop` functions being used to be determinable at compile time.
+
+#### analyser::LogRecord
+The Clayer parser reads each line of the log record into a `analyser::LogRecord` object, this is the smallest unit upon which the analyser can perform analysis on. A `LogRecord` object stores three objects: `CodeContext`, `RunContext` and a string of the log message. `CodeContext` stores relevant information pertaining to the code context of the program that's being logged when the log is produced, such as the line number, function name inside which our logger is called. `RunContext`, on the other hand, concerns about the running environment when our logger is called, that includes the date, time and the thread ID of the caller.
+
+Notice that we defined the *state* of a log record as a tuple (or pair) of `CodeContext` and `RunContext`, because these two objects, along with the information they carry, represent the state information of the program when the log is generated. We only concern about the states because they are the ones that are uniquely identifable when we aggregate data and carry out statistical analysis on them. Please see below for an abstracted definition of the `LogRecord` class, notice how we use decltype to automatically infer the type of pairing up the `CodeContext` and `RunContext` objects:
+
+
+```cpp
+class LogRecord {
+public:
+  using State = std::pair<CodeContext, RunContext>;
+  LogRecord() : code(){};
+
+  friend std::ostream &operator<<(std::ostream &s, const LogRecord &c);
+
+  CodeContext code;
+  RunContext run;
+  std::string message;
+  std::vector<float> numbers;
+
+  State get_state() { return std::make_pair(code, run); }
+
+  decltype(auto) tie() const { return std::tie(code, run); }
+
+};
+```
+
+#### analyser::DomainStat
+Every time when the user tries to perform analysis on a series of parsed `LogRecord` objects, they should construct a `DomainStat` object templatized by a series of `log_properties` enums that they want to perform analysis on, and then feeding its constructor with a `std::vector<LogRecord>` object. This is similar to and inspired by the idea of `GROUPBY` in SQL. For instance, the follwing code will group logs by file names and function names and perform analysis on each group:
+
+```cpp
+  // print stats by file and function names
+  std::cout << "stats by file and function names : \n";
+  auto func_stats = analyser::DomainStat<log_properties::FILE, log_properties::FUNC>(recs, 10, 7, 0.2);
+  std::cout << func_stats  << std::endl;
+```
+
+`DomainStat` is able to perform analysis and statistical data on the max number appeared the logging message, min, mean, frequency distribution and so on. The next section *Test and Use Case* should discuss how its used in real life scenario data analysis.
+
 ## C++ Features
 
 ## Tests and Use Cases
@@ -106,6 +184,7 @@ We've tested our Clayer logging library with various tests suites including the 
 We would like to measure the performance of our logging library under extreme stresses. We wrote a program under `src/performance_test.cpp` whose sole job is to spawn 50 threads and have each thread write 5 messages for 1000 iterations to the disk (i.e. in total 250000 log messages should be written to the disk).
 
 We compile the `performance_test` program with `-O3` optimization turned on. The experiment was conducted on a virtual machine running a quad-core CPU under the following environment:
+
 ```Linux yui 4.9.24-1-lts #1 SMP Fri Apr 21 12:02:03 CEST 2017 i686 GNU/Linux```
 
 #### FullLogger - all logging options turned on and enabled write to the disk
