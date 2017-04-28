@@ -11,7 +11,7 @@ Expressive logging has been established time and time again as one of the three 
 
 Modern technology companies like Google devote significant resources to build and maintain a robust logging libraries and infrastructure to sort and sift through the terabytes of debugging and warning data generated every second while making the interface intuitive for developers. Standard libraries for higher level languages like Python have similar priorities. For this reason, we were inspired to develop a similarly powerful library in C++ using its new flexible language features rather than relying on the outdated, unsafe practices with C macros. Intuitively, for a user, most of the parameters for logging are known at compile time, so we wrote our library with the intention of exploiting this knowledge in order to maximize template meta-programming and minimize overhead.
 
-When we set out to develop this library, our primary aim was to take advantage of language features and shortcuts in the most recent C++ standards so we could express logging calls and configure the logger succinctly. The state of the art C++ loggers so far are dynamic loggers with runtime-configurable formats, logging levels, and settings. To make a logging call, these loggers also rely on deep, nested macros to avoid convoluted logging function calls. We sought to explicitly avoid this, insisting that post-C++11 templates would be flexible enough to avoid text-level transformations. In a big sense, this project was an exploration in the limits of expressibility in C++17 and the places where the patterns we wanted avoid were necessary.
+When we set out to develop this library, our primary aim was to take advantage of language features and shortcuts in the most recent C++ standards so we could express logging calls and configure the logger succinctly. The state of the art C++ loggers so far are dynamic loggers with runtime-configurable formats, logging levels, and settings. To make a logging call, these loggers also rely on deep, nested macros to avoid convoluted logging function calls. We sought to explicitly avoid this, insisting that post-C++12 templates would be flexible enough to avoid text-level transformations. In a big sense, this project was an exploration in the limits of expressibility in C++17 and the places where the patterns we wanted avoid were necessary.
 
 We want:
 full flexibility of logging including levels, formats, logging to different streams
@@ -41,6 +41,12 @@ neat and easy to remember the syntax.
   * Hash identifier
   * etc.
 * **Custom context information** and tokens, along with **configurable format**, all compile-time
+  ```
+  constexpr const char my_fmt = "(%:%): %";
+  Logger<std::ofstream, WARNING, my_fmt, prop_file, prop_line, prop_msg> MyLogger(log_stream);
+  CLOG(MyLogger, WARNING) << "Bad bad!"
+  ```
+  `(a.cpp:15): Bad bad!`
 * **Multithreading** and synchronization support
 
 ### Clayer Analyser
