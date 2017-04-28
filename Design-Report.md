@@ -19,17 +19,29 @@ zero overhead if a particular level is not needed
 neat and easy to remember the syntax.
 
 ## List of Features
-### Clayer Logger
-* Log to `std::clog`, with the option to log to any user defined `std::ofstream` backed by the file system, or a network stream.
-* Logging severity levels and its threshold.
-* Reading file name, function name, and line number.
-* Support multiple logger instances.
-* Log hash
-* Compile time suppression of log output below the threshold.
-* Customizable formatter.
-* Filter
-* 
-
+### Core Logger
+* **Basic message output** with minimal overhead
+  ```
+  LOG(WARNING) << "There's a problem!";
+  ```
+* **Multiple logger instances** for different output streams or formats.
+  ```
+  BasicLogger<std::ofstream> Logger1(alice_stream), Logger2(bob_stream);
+  CLOG(Logger1, CRITICAL) << "Alice, your house is on fire!";
+  CLOG(Logger2, WARNING) << "Bob, maybe help your neighbour.";
+  ```
+* Compile-time **logging thresholds** and message suppression based on severity levels
+* Generalized run-time log record **transformations and filters**
+* Configurable **output streams** - `std::ofstream`, `std::clog`, `std::stringstream`, or even user-defined classes implementing `operator<<()`
+* Extensive **built-in context information** about the log call, including
+  * File name
+  * Function name
+  * Line number
+  * Time and date
+  * Hash identifier
+  * etc.
+* **Custom context information** and tokens, along with **configurable format**, all compile-time
+* **Multithreading** and synchronization support
 
 ### Clayer Analyser
 * **Analysation**. Support analysis on various `log_properties`, such as `FILE`, `FUNC` and `LEVEL`.
