@@ -127,9 +127,26 @@ sys     0m0.000s
 ```
 As the sys time goes to 0s, we can confirm that the library and the program run in user space now only (so no disk I/O, no use of locks backed by the kernel). As we can see that the user time reduced to 0.3s, we can deduce that the rest of our logging library only takes approximately 20% of the running time.
 
-### Unit Test
+### Unit Tests
 
 For one of the applications of our logging library, we wrote a tiny test suite library to demonstrate the power of custom Properties and logging formats, even when restricted to compile time operations. The test library aggregates test procedures, executes them, and then reports, in beautiful colour, the results of the tests and the fraction of tests that have passed so far. We subsequently use the test library to write an extensive test suite to exhaustively cover the code branches in our core logging library as well as most of the analyser library cases.
+
+To demonstrate a sample usage, the following:
+```cpp
+test::make("Prints a message", []() {
+  std::ostringstream x;
+  logger::BasicLogger<std::ostringstream, logger::INFO> Logger(x);
+
+  CLOG(Logger, ERROR) << "broke down";
+  auto p = x.str().find("broke down");
+
+  return (p != std::string::npos);
+})();
+```
+might result in the output (but with rich formatting):
+```
+[1/1] PASS - "Prints a message"
+```
 
 Though labels for each of the individual tests are available in the source file, the following is a summary of our test coverage:
 * Basic functionality verification
