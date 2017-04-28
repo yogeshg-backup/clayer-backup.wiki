@@ -31,8 +31,12 @@ neat and easy to remember the syntax.
 * 
 
 
-
 ### Clayer Analyser
+* **Analysation**. Support analysis on various `log_properties`, such as `FILE`, `FUNC` and `LEVEL`.
+* **Parsing**. Parse raw logging records into `log_properties` using Clayer's default logging formats, defined in `logconfig.h`. Parse raw logging records generated from other logging libraries, given user-defined regular expressions.
+* **Separation**. Separate the code context and run context from a log entry.
+* **State Organisation**. Being able to collect and bundle log entries and indentify how many states are present among all logging entries.
+* **Statistics**. Compute aggregate statistics over given log entries. (e.g. query how many DEBUG level logs are generated, how many logs are generated inside function `main`?)
 
 ## Library Design
 
