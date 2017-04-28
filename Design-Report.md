@@ -51,6 +51,10 @@ When we set out to develop this library, our primary aim was to take advantage o
 * **State Organisation**. Being able to collect and bundle log entries and identify how many states are present among all logging entries.
 * **Statistics**. Compute aggregate statistics over given log entries. (e.g. query how many DEBUG level logs are generated, how many logs are generated inside function `main`?)
 
+### Test Suite
+
+### HTTP Server
+
 ## Library Design
 
 ### Clayer Logger
@@ -125,10 +129,29 @@ As the sys time goes to 0s, we can confirm that the library and the program run 
 
 ### Unit Test
 
+For one of the applications of our logging library, we wrote a tiny test suite library to demonstrate the power of custom Properties and logging formats, even when restricted to compile time operations. The test library aggregates test procedures, executes them, and then reports, in beautiful colour, the results of the tests and the fraction of tests that have passed so far. We subsequently use the test library to write an extensive test suite to exhaustively cover the code branches in our core logging library as well as most of the analyser library cases.
+
+Though labels for each of the individual tests are available in the source file, the following is a summary of our test coverage:
+* Basic functionality verification
+  * Correctly printing messages
+  * Correctly hiding messages if threshold too high
+  * Correctly filtering messages depending on relation to threshold
+* Prop behaviour: outputting time, date, thread, hash, etc. correctly
+* Robust formatting
+  * Can print naked messages
+  * Can handle when the number of wildcards doesn't match the number of properties
+  * Correctly filters based off dynamic predicate
+* Statistical analysis
+  * Correct reading/writing of properties from a log file
+  * Compatibility with different aggregate data structures
+  * Correct statistical calculations (using sample dataset and answers)
+
+The test suite itself also serves as a kind of meta-test to demonstrate the functionality of multiple testers and colour output, as well as serving as a non-trivial use case of our logging library.
+
 ### User Test - Simple HTTP Server
 To further illustrate how Clayer, our modern logging library, is used in industrial-level projects, we decided that it is a good measurement to apply Clayer on an HTTP server. Modern days HTTP servers shows great nessesity and need for a robost and powerful logging infrastructure. Real-life use cases proved that logging libraries are extremely useful to not only monitor server status, trace down network traffic, but also detect intrusion and illegal attacks. Therefore, having a user test case of running Clayer logging library on an HTTP server presents a great test over its robustness and functionalities.
 
-We pulled a C++ implementatation of HTTP server from [eidheim/Simple-Web-Server], and based on the skeleton code, add relavent codes to log that we deemed to be useful for:
+We pulled a C++ implementation of HTTP server from [eidheim/Simple-Web-Server], and based on the skeleton code, add relevant codes to log that we deemed to be useful for:
 
 1. **Monitoring server status**. Log when the server boots up and is shut down by a `SIGINT` signal.
 2. **Report client HTTP requests**. Log every time when the http server receives a client request, (i.e. grouped by POST, GET,...), including the request source IP address and port number. Also log critical errors when the request is not well-formed, bad or illegal. This is useful for the server web admin to detect anomalies.
