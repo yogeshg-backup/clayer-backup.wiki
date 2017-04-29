@@ -241,6 +241,30 @@ In order to measure the performance of our logger, use `time` command line tool.
 time bin/performance_test 2> performance_test.log
 ```
 
+### Cross Performance Test
+
+To test how Clayer competes against Boost's logging library and Google's Glog library, we set up two performance test scripts inside `test/comparisons` directory. Make sure you have both libraries installed. On Ubuntu, do so by issuing,
+
+```
+sudo apt install boost google-glog
+```
+
+Now inside `test/comparisons` directory, `make`.
+
+To measure the performance of Boost logging library, try
+
+```
+time ./boost > boost.log
+```
+
+And to measure the performance of Glog library, try
+
+```
+time GLOG_logtostderr=1 ./glog 2> glog.log
+```
+
+Read off the statistics and compare it with Clayer!
+
 ### Unit Test
 Run `make` inside `clayer/` and simply run
 
