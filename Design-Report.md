@@ -75,7 +75,7 @@ The second instance of template usage and metaprogramming comes from the definit
 
 To determine if a log statement should actually be printed, we templatize the Logger's log call by threshold, so that its usage becomes something like `log<level>(...)`. Using `enable_if` from type traits, we set it so that `log<level>(...)` returns different things depending on whether or not the logger's template parameter `threshold` exceeds `level`. In particular, if it does, the function returns a kind of `/dev/null/` object that when streamed to, does nothing. If it doesn't, a regular Record forwarding objects streamed to it to a destination stream is returned.
 
-We weren't certain how performant this was, or if there was still any sort of overhead. Testing a simple reduction on [GCC godbolt](https://godbolt.org/g/Yv8R9j) convinced us that even this simple setup is optimal in many common use cases. Note how in the linked example, the logging line beneath the threshold is completely optimized away.
+We weren't certain how performant this was, or if there was still any sort of overhead. Testing a simple reduction on [GCC godbolt](https://godbolt.org/g/Yv8R9j) convinced us that even this simple setup is optimal in many common use cases. Note how in the linked example, the logging line beneath the threshold is completely optimized away, so that it's really not possible to do any better in this scenario.
 
 ##### Formats
 
