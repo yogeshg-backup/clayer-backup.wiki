@@ -73,7 +73,7 @@ LOG(DEBUG) << "Start program, begin logging";
 
 ### Configure the Logger
 
-You can configure the Clayer logger via modifying the header file `clayer/include/log_config.h`. Here are the things that you can configure.
+You can configure the default Clayer logger via modifying the header file `clayer/include/logconfig.h`. Here are the things that you can configure.
 
 #### Logging Severity
 
@@ -123,7 +123,7 @@ logger.FullLogger<std::ofstream> LOG(logfile);
 
 #### Skin Logger
 
-We also provide a barebone implementation of the logger that doesn't log any properties other than the user specified logging messages. Simple change `FullLogger` to `BasicLogger`:
+We also provide a barebone implementation of the logger that doesn't log any properties other than the user specified logging messages. Simply change `FullLogger` to `BasicLogger`:
 
 ```cpp
 logger.BasicLogger<std::ofstream> LOG(logfile);
@@ -143,12 +143,12 @@ using FullLogger =
 
 In `full_fmt` each `%` is a specifier that will get replaced by a log property, such as the log line number, or the logging level, and so on. The order is determined by how the logger is instantiated. In the above code listing, the logger is instantiated with the following template arguments:
 
-1. 0: output logs with severity level above 0
-2. Stream: this means we want to output to a Stream type. DO NOT MODIFY this field.
-3. full_fmt: the format specifier
-4. prop_*: different logging properties that will take place in the specifier.
+1. `0`: output logs with severity level above 0
+2. `Stream`: this means we want to output to a Stream type. DO NOT MODIFY this field.
+3. `full_fmt`: the format specifier
+4. `prop_*`: different logging properties that will take place in the specifier.
 
-Notice that the `BasicLogger is defined as follow,
+Notice that the `BasicLogger` is defined as follows:
 
 ```cpp
 constexpr const char basic_fmt[] = "%";
@@ -170,7 +170,7 @@ CLOG(Logger2, ERROR) << "resume up";
 
 ## Clayer Analyser Usage
 
-Below is a step-by-step guide on how to use the analyser. We have a sample analyser program that you can use as a reference, and we shall explain how to use the Clayer analyser based on the sample analyser program
+Below is a step-by-step guide on how to use the analyser. We have a sample analyser program that you can use as a reference, and we shall explain how to use the Clayer analyser based on the sample analyser program.
 
 ### Header files
 
