@@ -460,7 +460,7 @@ Following are few examples:
     ```
 ## Conclusion
 
-The Clayer logging library is designed using the latest C++ features and is designed as a robost, powerful logging tool and log analysis library.
+The Clayer logging library is designed using the latest C++ features can serve as a robust, powerful logging tool with a supplementary log analysis library. Through rigorous unit tests, performance tests, and stress tests, it demonstrates a lightweight performance footprint yet also boasts beautiful, utile logging formats. Combined with the analysis tools, a user of our library is well equipped to inspect and understand program behaviour.
 
 [eidheim/Simple-Web-Server]: https://github.com/eidheim/Simple-Web-Server
 [tutorial]: https://github.com/yogeshg/clayer/wiki/Tutorial
