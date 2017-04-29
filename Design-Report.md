@@ -11,7 +11,7 @@ Expressive logging has been established time and time again as one of the three 
 
 Modern technology companies like Google devote significant resources to build and maintain a robust logging libraries and infrastructure to sort and sift through the terabytes of debugging and warning data generated every second while making the interface intuitive for developers. Standard libraries for higher level languages like Python have similar priorities. For this reason, we were inspired to develop a similarly powerful library in C++ using its new flexible language features rather than relying on the outdated, unsafe practices with C macros. Intuitively, for a user, most of the parameters for logging are known at compile time, so we wrote our library with the intention of exploiting this knowledge in order to maximize template meta-programming and minimize overhead.
 
-When we set out to develop this library, our primary aim was to take advantage of language features and shortcuts in the most recent C++ standards so we could express logging calls and configure the logger succinctly. The state of the art C++ loggers so far are dynamic loggers with runtime-configurable formats, logging levels, and settings. To make a logging call, these loggers also rely on deep, nested macros to avoid convoluted logging function calls. We sought to explicitly avoid this, insisting that post-C++11 templates would be flexible enough to avoid text-level transformations. In a big sense, this project was an exercise in providing an easy immediate syntactic interface for a singular operation with wide use cases, but also an exploration in the limits of expressibility in C++17 and the places where the patterns we wanted avoid were necessary.
+When we set out to develop this library, our primary aim was to take advantage of language features and shortcuts in the most recent C++ standards so we could express logging calls and configure the logger succinctly. The state of the art C++ loggers so far are dynamic loggers with runtime-configurable formats, logging levels, and settings. To make a logging call, these loggers also rely on deep, nested macros to avoid convoluted logging function calls. We sought to explicitly avoid this, convinced that post-C++11 templates would be flexible enough to avoid text-level transformations. In a big sense, this project was an exercise in providing an easy immediate syntactic interface for a singular operation with wide use cases, but also an exploration in the limits of expressibility in C++17 and the places where the patterns we wanteda to avoid were necessary.
 
 ## List of Features
 ### Core Logger
@@ -42,7 +42,7 @@ When we set out to develop this library, our primary aim was to take advantage o
   CLOG(MyLogger, WARNING) << "Bad bad!"
   ```
   This gives`(a.cpp:15): Bad bad!` without any sort of dynamic argument processing.
-* **Multithreading** and synchronization support
+* **Multithreading** and synchronization support using `std::mutex` and an RAII paradigm
 
 ### Clayer Analyser
 * **Generic Analysis**. Support analysis on various `log_properties`, such as `FILE`, `FUNC` and `LEVEL`.
@@ -71,6 +71,14 @@ template <typename Stream, int threshold, const char *fmt, Prop<Stream>... props
 ```
 The second instance of template usage and metaprogramming comes from the definition of the `Logger` class itself. The class is parameterized by a variadic template taking in a type for a Stream, a threshold level, a format string, and functions to replace the wildcards in the format string.
 
+##### Thresholds
+
+To determine if a log statement should actually be printed, we templatize the Logger's log call by threshold, so that its usage becomes something like `log<level>(...)`. Using `enable_if` from type traits, we set it so that `log<level>(...)` returns different things depending on whether or not the logger's template parameter `threshold` exceeds `level`. In particular, if it does, the function returns a kind of `/dev/null/` object that when streamed to, does nothing. If it doesn't, a regular Record forwarding objects streamed to it to a destination stream is returned.
+
+We weren't certain how performant this was, or if there was still any sort of overhead. Testing a simple reduction on [GCC godbolt](https://godbolt.org/g/Yv8R9j) convinced us that even this simple setup is optimal in many common use cases. Note how in the linked example, the logging line beneath the threshold is completely optimized away.
+
+##### Formats
+
 By putting the format string and the functions in the template parameter, we minimize the penalty of custom log formatting by avoiding the need to store a dynamic list of Properties for the format. The way we work with the static parameter pack is through a key function, behaving like a generalization of `printf`, that takes a parameter pack defined inductively, with the inductive case reproduced below:
 
 ```cpp
@@ -94,10 +102,10 @@ Additionally, the `threshold` template parameter is the one matched against the 
 #### Shortcomings
 
 ##### Inspecting code context
-One late problem we ran into was the question of retrieving line number, filename, and function name for each logging call. The sole endpoint C++ provides are pre-defined macros `__LINE__`, `__FILE__`, and `__func__`. Since they're evaluated at pre-processing time, the only option for logging calls that don't require the user to supply line, file, and function name is to use a macro ourselves. This is unavoidable given that line number, file name, and so on are inherently properties of the source text, as opposed to the code semantics, though smarter compile-time constants might allow us to circumvent this in the future.
+One early problem we ran into was the question of retrieving line number, filename, and function name for each logging call. The sole endpoint C++ provides are pre-defined macros `__LINE__`, `__FILE__`, and `__func__`. Since they're evaluated at pre-processing time, the only option for logging calls that don't require the user to supply line, file, and function name is to use a macro ourselves. This is unavoidable given that line number, file name, and so on are inherently properties of the source text, as opposed to the code semantics, though smarter compile-time constants might allow us to circumvent this in the future.
 
 ##### Weak compile-time strings
-The lack of support for compile-time string parsing, processing, and manipulation (even string literals) thwarted a lot of our ideas. The most frustrating was the inability to specify string literals as template arguments:
+The lack of support for compile-time string parsing, processing, and manipulation (even string literals) thwarted a lot of our ideas, and after some research online we found that because of the special representation string literals have (variable length, determined by null-termination). The most frustrating was the inability to specify string literals as template arguments:
 ```cpp
 template<const char *t> func();
 func<"hello">(); // fails
@@ -112,8 +120,8 @@ The last restriction that prevented us from taking advantage of concepts and tha
 ```cpp
 template<auto x> add_to_stream(std::ostream &o) { o << x; }
 add_to_stream<5>(std::cout);
-template<auto head, auto... tail> call() { head(); call(tail...); }
 ```
+or `template<auto head, auto... tail> call() { head(); call(tail...); }s`
 
 This is the reason we had to resort to a fixed type alias `Prop` for wildcard replacements, even though technically it should be possible to use any template parameter pack of functions satisfying the argument and output constraint. This would be particularly useful for passing in lambdas given the uniqueness of type of each lambda (unless capture list empty).
 
@@ -319,7 +327,7 @@ Though labels for each of the individual tests are available in the source file,
   * Compatibility with different aggregate data structures
   * Correct statistical calculations (using sample dataset and answers)
 
-The test suite itself also serves as a kind of meta-test to demonstrate the functionality of multiple testers and colour output, as well as serving as a non-trivial use case of our logging library.
+The test suite itself also serves as a kind of meta-test to demonstrate the functionality of multiple testers, rich (colour and emoji) output, custom Props (e.g. printing out test number as a different part of the format) as well as serving as a non-trivial use case of our logging library.
 
 ### Application Use Case - Simple HTTP Server
 To further illustrate how Clayer, our modern logging library, is used in industrial-level projects, we decided that it is a good measurement to apply Clayer on an HTTP server. Modern days HTTP servers shows great nessesity and need for a robost and powerful logging infrastructure. Real-life use cases proved that logging libraries are extremely useful to not only monitor server status, trace down network traffic, but also detect intrusion and illegal attacks. Therefore, having a user test case of running Clayer logging library on an HTTP server presents a great test over its robustness and functionalities.
@@ -471,8 +479,8 @@ Following are few examples:
     }>,
     )
     ```
-## Conclusion
 
+## Conclusion
 The Clayer logging library is designed using the latest C++ features can serve as a robust, powerful logging tool with a supplementary log analysis library. Through rigorous unit tests, performance tests, and stress tests, it demonstrates a lightweight performance footprint yet also boasts beautiful, utile logging formats. Combined with the analysis tools, a user of our library is well equipped to inspect and understand program behaviour.
 
 [eidheim/Simple-Web-Server]: https://github.com/eidheim/Simple-Web-Server
