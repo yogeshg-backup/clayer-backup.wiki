@@ -280,4 +280,4 @@ We also provide another random traffic test inside the same folder, the usage is
 ```
 
 
-[Boost Installation Guide]: (http://www.boost.org/doc/libs/1_61_0/more/getting_started/unix-variants.html)
+[Boost Installation Guide]: http://www.boost.org/doc/libs/1_61_0/more/getting_started/unix-variants.html
