@@ -272,11 +272,11 @@ As the sys time goes to 0s, we can confirm that the library and the program run 
 
 We would also want to know how well Clayer performs compared to other mainstream logging libraries. So we ran performance test using `Boost::logging` and `Google:Glog` as well. To make the test consistent across all of them, we decide to run the BasicLogger configuration for Clayer (similarly use basic logging facilities for other logging libraries). All of them writes the logs to `stderr` and pipes to a log file backed by the file system. All loggers will log 5000 messages on 50 threads and their performance is measured using `time`. All tests are performed 10 times and we measured the average. Here's the result we get.
 
-|        | Clayer BasicLogger | Boost::logging | Google::Glog |   |
-|--------|--------------------|----------------|--------------|---|
-| real   | 1.083              | 0.72           | 1.223        |   |
-| user   | 0.4                | 0.67           | 0.7          |   |
-| system | 0.68               | 0.04           | 0.54         |   |
+|        | Clayer BasicLogger | Boost::logging | Google::Glog |
+|--------|--------------------|----------------|--------------|
+| real   | 1.083              | 0.72           | 1.223        |
+| user   | 0.4                | 0.67           | 0.7          |
+| system | 0.68               | 0.04           | 0.54         |
 
 From the cross testing results, we can see that Clayer has the best user-space performance due to its best use of lastest standard libraries, compiler optimizations and lightweightness. However, its kernel space performance scores the least against other two logging libraries. We believed that this is because the other two libraries have optimization for File I/O operation under multithreading environment, and might potentially have other lock-free designs that circumvents the contention of locks. Nevertheless, by the overall wall clock performance, Clayer loses to Boost's logging library but beats Google's Glog logging library.
 
