@@ -342,6 +342,15 @@ We hereby demonstrated our Clayer logging library is stable, rubust, and functio
 
 ### Analyser Use Case
 
+In a typical industrial application, there are billions of logs printed everyday for debugging and auditing purposes.
+These are read only when something is off, for example if the application is not behaving well.
+There is a need to retrieve information in a log file and make queries on this information, detect outliers and identify the cause of such issues.
+
+The analyser is aimed at doing precisely such kinds of task and make the job of developers easy! It does the following tasks:
+* Read all records, all properties from a log file
+* Parse all the numbers in a message
+* Calculate Statistics
+* Make log records queryable by the user
 
 #### Log Records
 
