@@ -9,19 +9,23 @@
       - [Logging Calls](https://github.com/yogeshg/clayer/wiki/Design-Report#logging-calls)
       - [Logger Formats](https://github.com/yogeshg/clayer/wiki/Design-Report#logger-formats)
       - [Shortcomings](https://github.com/yogeshg/clayer/wiki/Design-Report#shortcomings)
+      <!--
         * [Inspecting code context](https://github.com/yogeshg/clayer/wiki/Design-Report#inspecting-code-context)
         * [Weak compile-time strings](https://github.com/yogeshg/clayer/wiki/Design-Report#weak-compile-time-strings)
         * [Deduced template value parameter types](https://github.com/yogeshg/clayer/wiki/Design-Report#deduced-template-value-parameter-types)
+      -->
     + [Clayer Analyser](https://github.com/yogeshg/clayer/wiki/Design-Report#clayer-analyser-1)
       - [analayser::Parser](https://github.com/yogeshg/clayer/wiki/Design-Report#analayser--parser)
       - [analyser::LogRecord](https://github.com/yogeshg/clayer/wiki/Design-Report#analyser--logrecord)
       - [analyser::DomainStat](https://github.com/yogeshg/clayer/wiki/Design-Report#analyser--domainstat)
   * [Tests and Use Cases](https://github.com/yogeshg/clayer/wiki/Design-Report#tests-and-use-cases)
     + [Performance Test](https://github.com/yogeshg/clayer/wiki/Design-Report#performance-test)
+    <!--
       - [FullLogger - all logging options turned on and enabled write to the disk](https://github.com/yogeshg/clayer/wiki/Design-Report#fulllogger---all-logging-options-turned-on-and-enabled-write-to-the-disk)
       - [FullLogger w/o Disk I/O - all logging options turned on and disabled write to disk](https://github.com/yogeshg/clayer/wiki/Design-Report#fulllogger-w-o-disk-i-o---all-logging-options-turned-on-and-disabled-write-to-disk)
       - [BasicLogger w/o Disk I/O - most logging options turned off and disabled write to disk](https://github.com/yogeshg/clayer/wiki/Design-Report#basiclogger-w-o-disk-i-o---most-logging-options-turned-off-and-disabled-write-to-disk)
       - [BasicLogger w/o Disk I/O - most logging options turned off, disabled write to disk and synchronization mechanisms:](https://github.com/yogeshg/clayer/wiki/Design-Report#basiclogger-w-o-disk-i-o---most-logging-options-turned-off--disabled-write-to-disk-and-synchronization-mechanisms-)
+    -->
     + [Cross Performance Tests](https://github.com/yogeshg/clayer/wiki/Design-Report#cross-performance-tests)
     + [Unit Tests](https://github.com/yogeshg/clayer/wiki/Design-Report#unit-tests)
     + [Application Use Case - Simple HTTP Server](https://github.com/yogeshg/clayer/wiki/Design-Report#application-use-case---simple-http-server)
@@ -31,14 +35,15 @@
       - [Statistics](https://github.com/yogeshg/clayer/wiki/Design-Report#statistics)
   * [Conclusion](https://github.com/yogeshg/clayer/wiki/Design-Report#conclusion)
 
-
 - [Clayer Tutorial](https://github.com/yogeshg/clayer/wiki/Tutorial#clayer-tutorial)
   * [Introduction](https://github.com/yogeshg/clayer/wiki/Tutorial#introduction)
   * [Environment Setup](https://github.com/yogeshg/clayer/wiki/Tutorial#environment-setup)
+  <!--
     + [Step 1: Compile and install GCC 6](https://github.com/yogeshg/clayer/wiki/Tutorial#step-1--compile-and-install-gcc-6)
     + [Step 2: Obtain our library](https://github.com/yogeshg/clayer/wiki/Tutorial#step-2--obtain-our-library)
     + [Step 3: Compile our library](https://github.com/yogeshg/clayer/wiki/Tutorial#step-3--compile-our-library)
     + [Step 4: Test our library](https://github.com/yogeshg/clayer/wiki/Tutorial#step-4--test-our-library)
+  -->
   * [Clayer Logger Usage](https://github.com/yogeshg/clayer/wiki/Tutorial#clayer-logger-usage)
     + [Header Files](https://github.com/yogeshg/clayer/wiki/Tutorial#header-files)
     + [Using the Logger](https://github.com/yogeshg/clayer/wiki/Tutorial#using-the-logger)
